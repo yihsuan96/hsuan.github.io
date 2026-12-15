@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#fbf8f3" />
   <title>美西10日遊 舊金山.拉斯維加斯.LA</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="window.__leafletFailed=true"></script>
   <style>
     :root {
       --bg: #fbf8f3;
@@ -1250,10 +1250,20 @@ const DEFAULT_NOTES = [];
 
     /* Map */
     function initMap() {
-      map = L.map("tripMap", { zoomControl: false, attributionControl: false }).setView([37.7749, -122.4194], 12);
+      if (typeof L === "undefined" || !L.map) {
+        const mapEl = document.getElementById("tripMap");
+        if (mapEl) mapEl.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;background:#f5efe6;color:#6e665f;font-size:0.84rem;padding:16px;text-align:center;">地圖元件載入中或離線，下方行程與景點介紹皆可正常查看</div>`;
+        return;
+      }
+      try {
+        map = L.map("tripMap", { zoomControl: false, attributionControl: false }).setView([37.7749, -122.4194], 12);
       tileLayer = L.tileLayer(TILE_LAYERS.street, { maxZoom: 18 }).addTo(map);
       pinGroup = L.layerGroup().addTo(map);
       renderMapPins(activeDay);
+      } catch (err) {
+        const mapEl = document.getElementById("tripMap");
+        if (mapEl) mapEl.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;background:#f5efe6;color:#6e665f;font-size:0.84rem;padding:16px;text-align:center;">地圖略過，下方行程卡片已正常顯示</div>`;
+      }
     }
 
     function setMapLayer(type, btn) {
@@ -1311,7 +1321,10 @@ const DEFAULT_NOTES = [];
       }
 
       try {
-        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`);
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`, ctrl ? { signal: ctrl.signal } : {});
+        if (timer) clearTimeout(timer);
         const data = await res.json();
         const thumb = (data.thumbnail && data.thumbnail.source) || "";
         const orig = (data.originalimage && data.originalimage.source) || thumb;
@@ -1481,7 +1494,7 @@ const DEFAULT_NOTES = [];
                   <h3 class="quest-name">${s.name}</h3>
                   <p class="quest-brief">${s.brief}</p>
                   ${s.customPhoto
-                    ? `<div style="margin-top:9px;"><img src="${s.customPhoto}" alt="${s.name}" onclick="openLb(this.src, '${s.name}')" style="width:100%; height:185px; object-fit:cover; border-radius:12px; border:1px solid var(--border); display:block; cursor:zoom-in;" /></div>`
+                    ? `<div style="margin-top:9px;"><img src="${s.customPhoto}" alt="${s.name}" onclick="openLb(this.src, '${s.name.replace(/'/g, "\\'")}')" style="width:100%; height:185px; object-fit:cover; border-radius:12px; border:1px solid var(--border); display:block; cursor:zoom-in;" /></div>`
                     : `<div class="real-photo-wrap" id="photo-box-${activeDay}-${idx}" style="margin-top:9px; margin-bottom:0;"><div class="photo-loading">⏳ 正在載入「${s.name}」實景照片...</div></div>`
                   }
                 </div>
