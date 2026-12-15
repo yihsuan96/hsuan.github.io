@@ -318,11 +318,6 @@
       transition: all 0.2s;
     }
 
-    .quest-card.checked {
-      background: #fcfaf7;
-      border-color: #c8dcd4;
-    }
-
     .quest-top {
       display: flex;
       justify-content: space-between;
@@ -350,29 +345,6 @@
       color: var(--text-sub);
       margin: 5px 0 0;
       line-height: 1.45;
-    }
-
-    /* Check-in Circle */
-    .check-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2px solid #cbd5e1;
-      background: #fff;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.9rem;
-      color: transparent;
-      transition: all 0.15s;
-    }
-
-    .quest-card.checked .check-circle {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
     }
 
     /* Warm Yellow Pill Button */
@@ -1262,7 +1234,6 @@ const DEFAULT_NOTES = [];
 
     const STORE_KEY = "us_west_quest_v20";
     let userState = {
-      checkedStops: {},
       notes: JSON.parse(JSON.stringify(DEFAULT_NOTES)),
       pack: JSON.parse(JSON.stringify(DEFAULT_PACK)),
       fxRate: 32.5,
@@ -1511,15 +1482,6 @@ const DEFAULT_NOTES = [];
       renderMapPins(idx);
     }
 
-    function toggleCheckIn(dayIdx, stopIdx) {
-      const key = `${dayIdx}-${stopIdx}`;
-      userState.checkedStops[key] = !userState.checkedStops[key];
-      saveState();
-      const card = document.getElementById(`qcard-${stopIdx}`);
-      if (card) card.classList.toggle("checked", !!userState.checkedStops[key]);
-      if (userState.checkedStops[key]) toast("🎉 已完成景點打卡！");
-    }
-
     function toggleGuideDrawer(stopIdx) {
       const drawer = document.getElementById(`drawer-${stopIdx}`);
       const btn = document.getElementById(`gbtn-${stopIdx}`);
@@ -1535,8 +1497,6 @@ const DEFAULT_NOTES = [];
       const container = document.getElementById("itineraryContent");
 
       const questsHtml = d.stops.map((s, idx) => {
-        const key = `${activeDay}-${idx}`;
-        const isChecked = !!userState.checkedStops[key];
         const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapQuery)}`;
 
         return `
@@ -1545,7 +1505,7 @@ const DEFAULT_NOTES = [];
               <div class="quest-avatar">${s.icon}</div>
               <div class="quest-line"></div>
             </div>
-            <div class="quest-card ${isChecked ? 'checked' : ''}" id="qcard-${idx}">
+            <div class="quest-card" id="qcard-${idx}">
               <div class="quest-top">
                 <div>
                   <div class="quest-time">${s.time}</div>
@@ -1556,7 +1516,6 @@ const DEFAULT_NOTES = [];
                     : `<div class="real-photo-wrap" id="photo-box-${activeDay}-${idx}" style="margin-top:9px; margin-bottom:0;"><div class="photo-loading">⏳ 正在載入「${s.name}」實景照片...</div></div>`
                   }
                 </div>
-                <div class="check-circle" onclick="toggleCheckIn(${activeDay}, ${idx})" title="點擊打卡">✓</div>
               </div>
 
               <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
