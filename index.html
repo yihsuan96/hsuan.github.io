@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#fbf8f3" />
   <title>美西10日遊 舊金山.拉斯維加斯.LA</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="window.__leafletFailed=true"></script>
   <style>
     :root {
       --bg: #fbf8f3;
@@ -1259,10 +1259,24 @@ const DEFAULT_NOTES = [];
 
     /* Map */
     function initMap() {
-      map = L.map("tripMap", { zoomControl: false, attributionControl: false }).setView([37.7749, -122.4194], 12);
-      tileLayer = L.tileLayer(TILE_LAYERS.street, { maxZoom: 18 }).addTo(map);
-      pinGroup = L.layerGroup().addTo(map);
-      renderMapPins(activeDay);
+      if (typeof L === "undefined" || !L.map) {
+        const mapEl = document.getElementById("tripMap");
+        if (mapEl) {
+          mapEl.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;background:#f5efe6;color:#6e665f;font-size:0.84rem;padding:16px;text-align:center;">地圖元件離線或載入中，下方 10 日行程與景點介紹皆可正常使用</div>`;
+        }
+        return;
+      }
+      try {
+        map = L.map("tripMap", { zoomControl: false, attributionControl: false }).setView([37.7749, -122.4194], 12);
+        tileLayer = L.tileLayer(TILE_LAYERS.street, { maxZoom: 18 }).addTo(map);
+        pinGroup = L.layerGroup().addTo(map);
+        renderMapPins(activeDay);
+      } catch (err) {
+        const mapEl = document.getElementById("tripMap");
+        if (mapEl) {
+          mapEl.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;background:#f5efe6;color:#6e665f;font-size:0.84rem;padding:16px;text-align:center;">地圖初始化略過，下方行程卡片已正常顯示</div>`;
+        }
+      }
     }
 
     function setMapLayer(type, btn) {
@@ -1684,13 +1698,14 @@ const DEFAULT_NOTES = [];
       setTimeout(() => t.classList.remove("show"), 2400);
     }
 
-    loadState();
-    updateCountdown();
-    renderDayBar();
-    renderItinerary();
-    renderNotes();
-    renderPack();
-    window.addEventListener("load", initMap);
+    try { loadState(); } catch (e) {}
+    try { updateCountdown(); } catch (e) {}
+    try { renderDayBar(); } catch (e) {}
+    try { renderItinerary(); } catch (e) {}
+    try { renderNotes(); } catch (e) {}
+    try { renderPack(); } catch (e) {}
+    window.addEventListener("load", function() { setTimeout(initMap, 50); });
+    setTimeout(function() { if (!map) initMap(); }, 800);
   </script>
 </body>
 </html>
