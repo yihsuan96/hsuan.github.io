@@ -676,9 +676,47 @@
 
     <!-- TAB 3: NOTES -->
     <section id="panel-notes" class="panel">
+      <!-- 即時匯率換算器 -->
+      <div class="plain-card" style="background:linear-gradient(180deg, #fffdf9 0%, #f8f4ec 100%);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <div>
+            <strong style="font-size:0.95rem; color:var(--primary);">💱 即時匯率換算器 (USD ⇄ TWD)</strong>
+            <div id="fxStatus" style="font-size:0.72rem; color:var(--text-sub); margin-top:2px;">載入即時匯率中...</div>
+          </div>
+          <button class="style-btn" onclick="fetchLiveFx(true)" title="重新抓取即時匯率">🔄 更新匯率</button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:0.8rem; color:var(--text-sub);">
+          <span>目前匯率：1 USD =</span>
+          <input type="number" id="fxRateInput" step="0.01" value="32.50" oninput="onFxRateChange()" style="width:82px; padding:5px 8px; border:1.5px solid var(--border); border-radius:8px; font-weight:700; color:var(--primary); text-align:center;" />
+          <span>TWD</span>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div style="flex:1;">
+            <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--text-sub); margin-bottom:3px;">🇺🇸 美金 USD</label>
+            <input type="number" id="calcUsd" placeholder="0" step="0.01" oninput="convertFx('usd')" style="width:100%; padding:9px 10px; border:1.5px solid var(--border); border-radius:10px; font-size:1rem; font-weight:700;" />
+          </div>
+          <div style="padding-top:18px; color:var(--text-sub); font-weight:800;">⇄</div>
+          <div style="flex:1;">
+            <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--text-sub); margin-bottom:3px;">🇹🇼 台幣 TWD</label>
+            <input type="number" id="calcTwd" placeholder="0" step="1" oninput="convertFx('twd')" style="width:100%; padding:9px 10px; border:1.5px solid var(--border); border-radius:10px; font-size:1rem; font-weight:700;" />
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; align-items:center;">
+          <span style="font-size:0.72rem; color:var(--text-sub);">含稅/小費試算：</span>
+          <button type="button" class="style-btn" onclick="applyFxMultiplier(1.095)">+9.5% 稅</button>
+          <button type="button" class="style-btn" onclick="applyFxMultiplier(1.15)">+15% 午餐小費</button>
+          <button type="button" class="style-btn" onclick="applyFxMultiplier(1.18)">+18% 晚餐小費</button>
+          <button type="button" class="style-btn" style="color:#dc2626;" onclick="clearFxCalc()">清除</button>
+        </div>
+      </div>
+
+      <!-- 隨手花費累計 -->
       <div class="plain-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <div style="font-size:0.78rem; color:var(--text-sub);">隨手花費累計（免分帳）</div>
+          <div style="font-size:0.78rem; color:var(--text-sub);">隨手花費累計（依上方匯率換算）</div>
           <strong style="font-size:1.1rem; color:var(--primary);" id="totalUsd">$0 USD (約 NT$0)</strong>
         </div>
         <button class="btn-primary" onclick="openModal('noteModal')">＋ 記一筆</button>
@@ -1217,7 +1255,9 @@ const DEFAULT_NOTES = [];
     let userState = {
       checkedStops: {},
       notes: JSON.parse(JSON.stringify(DEFAULT_NOTES)),
-      pack: JSON.parse(JSON.stringify(DEFAULT_PACK))
+      pack: JSON.parse(JSON.stringify(DEFAULT_PACK)),
+      fxRate: 32.5,
+      fxUpdated: ""
     };
 
     let activeDay = 0;
@@ -1560,23 +1600,110 @@ const DEFAULT_NOTES = [];
 
     /* Tickets, Notes, Packing */
 
+    function getActiveFxRate() {
+      const val = parseFloat(userState.fxRate);
+      return (!isNaN(val) && val > 0) ? val : 32.5;
+    }
+
     function renderNotes() {
+      const rate = getActiveFxRate();
       const total = userState.notes.reduce((s, n) => s + (parseFloat(n.amount) || 0), 0);
-      document.getElementById("totalUsd").textContent = `$${total.toFixed(2)} USD (約 NT$${Math.round(total * 32.5).toLocaleString()})`;
+      document.getElementById("totalUsd").textContent = `$${total.toFixed(2)} USD (約 NT$${Math.round(total * rate).toLocaleString()})`;
       if (!userState.notes.length) {
         document.getElementById("notesList").innerHTML = `<div class="plain-card" style="text-align:center; color:var(--text-sub); font-size:0.85rem; padding:24px 14px;">目前尚無紀錄，出發後點右上角「＋ 記一筆」即可隨時記錄花費或備忘</div>`;
         return;
       }
-      document.getElementById("notesList").innerHTML = userState.notes.map((n, idx) => `
+      document.getElementById("notesList").innerHTML = userState.notes.map((n, idx) => {
+        const amt = parseFloat(n.amount) || 0;
+        const twdStr = amt > 0 ? ` ≈ NT$${Math.round(amt * rate).toLocaleString()}` : "";
+        return `
         <div class="plain-card" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
           <div>
             <strong>${n.title}</strong>
-            ${n.amount > 0 ? `<span style="background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:999px; font-size:0.76rem; margin-left:6px;">$${parseFloat(n.amount).toFixed(2)}</span>` : ""}
+            ${amt > 0 ? `<span style="background:var(--primary-soft); color:var(--primary); padding:2px 8px; border-radius:999px; font-size:0.76rem; margin-left:6px;">$${amt.toFixed(2)}${twdStr}</span>` : ""}
             <div style="font-size:0.83rem; color:var(--text-sub); margin-top:4px;">${n.body || ""}</div>
           </div>
           <button class="style-btn" style="color:#dc2626;" onclick="delNote(${idx})">刪除</button>
         </div>
-      `).join("");
+      `;}).join("");
+    }
+
+    let lastFxSide = "usd";
+
+    function onFxRateChange() {
+      const v = parseFloat(document.getElementById("fxRateInput").value);
+      if (!isNaN(v) && v > 0) {
+        userState.fxRate = v;
+        userState.fxUpdated = "手動調整匯率";
+        document.getElementById("fxStatus").textContent = "目前使用手動設定匯率";
+        saveState();
+        convertFx(lastFxSide);
+        renderNotes();
+      }
+    }
+
+    function convertFx(side) {
+      lastFxSide = side;
+      const rate = getActiveFxRate();
+      const usdEl = document.getElementById("calcUsd");
+      const twdEl = document.getElementById("calcTwd");
+      if (side === "usd") {
+        const usd = parseFloat(usdEl.value);
+        if (isNaN(usd)) { twdEl.value = ""; return; }
+        twdEl.value = Math.round(usd * rate);
+      } else {
+        const twd = parseFloat(twdEl.value);
+        if (isNaN(twd)) { usdEl.value = ""; return; }
+        usdEl.value = (twd / rate).toFixed(2);
+      }
+    }
+
+    function applyFxMultiplier(mult) {
+      const usdEl = document.getElementById("calcUsd");
+      const usd = parseFloat(usdEl.value);
+      if (isNaN(usd) || usd <= 0) {
+        toast("請先輸入美金金額");
+        return;
+      }
+      usdEl.value = (usd * mult).toFixed(2);
+      convertFx("usd");
+    }
+
+    function clearFxCalc() {
+      document.getElementById("calcUsd").value = "";
+      document.getElementById("calcTwd").value = "";
+    }
+
+    async function fetchLiveFx(manual = false) {
+      const statusEl = document.getElementById("fxStatus");
+      const rateInput = document.getElementById("fxRateInput");
+      if (rateInput) rateInput.value = getActiveFxRate().toFixed(2);
+      if (statusEl) statusEl.textContent = "正在更新即時匯率...";
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/USD");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const twd = data && data.rates && data.rates.TWD;
+        if (twd && !isNaN(twd)) {
+          userState.fxRate = parseFloat(twd.toFixed(2));
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          userState.fxUpdated = `即時匯率已更新 (${hh}:${mm})`;
+          saveState();
+          if (rateInput) rateInput.value = userState.fxRate.toFixed(2);
+          if (statusEl) statusEl.textContent = userState.fxUpdated;
+          convertFx(lastFxSide);
+          renderNotes();
+          if (manual) toast(`💱 已更新即時匯率：1 USD = ${userState.fxRate} TWD`);
+          return;
+        }
+        throw new Error("Invalid rate");
+      } catch (e) {
+        const fallbackNote = userState.fxUpdated ? `離線快取：${userState.fxUpdated}` : "目前使用預設/快取匯率（可手動修改）";
+        if (statusEl) statusEl.textContent = fallbackNote;
+        if (manual) toast("⚠️ 無法連線更新，維持目前匯率");
+      }
     }
 
     function saveNote() {
@@ -1695,6 +1822,7 @@ const DEFAULT_NOTES = [];
     renderItinerary();
     renderNotes();
     renderPack();
+    fetchLiveFx(false);
     window.addEventListener("load", initMap);
   </script>
 </body>
