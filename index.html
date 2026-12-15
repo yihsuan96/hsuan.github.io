@@ -234,38 +234,39 @@
 
     .tip-banner {
       margin-top: 9px;
-      background: #fff6e5;
-      border: 1px solid #f3d9a4;
-      color: #855310;
+      background: #f2f0ec;
+      border: 1px solid #dcd7cf;
+      color: #4a4540;
       padding: 8px 11px;
       border-radius: 11px;
       font-size: 0.81rem;
       line-height: 1.45;
     }
 
-    .weather-box {
+    .weather-line {
       margin-top: 9px;
-      background: var(--primary-soft);
-      border: 1px solid #c8dcd4;
-      color: var(--primary);
-      padding: 8px 11px;
+      background: #f2f0ec;
+      border: 1px solid #dcd7cf;
+      color: #4a4540;
+      padding: 7px 11px;
       border-radius: 11px;
-      font-size: 0.81rem;
-      line-height: 1.45;
+      font-size: 0.8rem;
+      line-height: 1.35;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .weather-main {
       font-weight: 700;
+      color: #2c2825;
     }
 
     .weather-sub {
-      font-size: 0.76rem;
-      opacity: 0.9;
+      font-size: 0.74rem;
+      color: #6e665f;
     }
 
 
@@ -1348,16 +1349,16 @@ const DEFAULT_NOTES = [];
 
     /* Weather (Open-Meteo live forecast/climate fallback by day & location) */
     const DAY_WEATHER_LOCS = [
-      { label: "Pleasanton 灣區", lat: 37.6624, lng: -121.8747, ref: "12月下旬灣區參考：約 5–15°C，早晚偏涼、偶有冬雨" },
-      { label: "舊金山 / 索薩利托", lat: 37.8077, lng: -122.4750, ref: "12月下旬舊金山參考：約 8–15°C，海邊風大建議防風外套" },
-      { label: "舊金山市區", lat: 37.8080, lng: -122.4177, ref: "12月下旬舊金山參考：約 8–15°C，氣溫涼爽多層次穿搭" },
-      { label: "舊金山灣區", lat: 37.6624, lng: -121.8747, ref: "12月下旬灣區參考：約 5–15°C，早晚偏涼" },
-      { label: "拉斯維加斯", lat: 36.1126, lng: -115.1767, ref: "12月下旬拉斯維加斯參考：約 3–14°C，乾燥晴朗、日夜溫差大" },
-      { label: "拉斯維加斯", lat: 36.1212, lng: -115.1697, ref: "12月下旬拉斯維加斯參考：約 3–14°C，室內暖氣足、戶外涼爽" },
-      { label: "拉斯維加斯 ➔ 洛杉磯/安那翰", lat: 33.8121, lng: -117.9190, ref: "12月下旬南加參考：約 9–19°C，白天舒適、傍晚轉涼" },
-      { label: "洛杉磯 / 安那翰", lat: 33.8062, lng: -117.9206, ref: "12月下旬南加參考：約 9–19°C，白天適合戶外活動" },
-      { label: "洛杉磯市區", lat: 34.1184, lng: -118.3004, ref: "1月初洛杉磯參考：約 9–19°C，天文台山上風較涼注意保暖" },
-      { label: "洛杉磯 / LAX", lat: 33.9416, lng: -118.4085, ref: "1月初洛杉磯參考：約 9–19°C，白天晴朗舒適、早晚微涼" }
+      { label: "Pleasanton", lat: 37.6624, lng: -121.8747, ref: "5–15°C · 早晚偏涼" },
+      { label: "舊金山 / 索薩利托", lat: 37.8077, lng: -122.4750, ref: "8–15°C · 海風大需防風" },
+      { label: "舊金山市區", lat: 37.8080, lng: -122.4177, ref: "8–15°C · 涼爽洋蔥式穿搭" },
+      { label: "舊金山灣區", lat: 37.6624, lng: -121.8747, ref: "5–15°C · 早晚偏涼" },
+      { label: "拉斯維加斯", lat: 36.1126, lng: -115.1767, ref: "3–14°C · 乾燥、溫差大" },
+      { label: "拉斯維加斯", lat: 36.1212, lng: -115.1697, ref: "3–14°C · 戶外涼、室內暖" },
+      { label: "拉斯維加斯 ➔ 洛杉磯", lat: 33.8121, lng: -117.9190, ref: "9–19°C · 白天舒適、晚涼" },
+      { label: "洛杉磯 / 安那翰", lat: 33.8062, lng: -117.9206, ref: "9–19°C · 白天適合戶外" },
+      { label: "洛杉磯市區", lat: 34.1184, lng: -118.3004, ref: "9–19°C · 山上風較涼" },
+      { label: "洛杉磯 / LAX", lat: 33.9416, lng: -118.4085, ref: "9–19°C · 晴朗舒適、早晚涼" }
     ];
 
     const weatherCache = {};
@@ -1401,11 +1402,11 @@ const DEFAULT_NOTES = [];
           const tMax = Math.round(daily.temperature_2m_max[0]);
           const tMin = Math.round(daily.temperature_2m_min[0]);
           const pop = daily.precipitation_probability_max && daily.precipitation_probability_max[0] != null
-            ? `｜降雨機率 ${daily.precipitation_probability_max[0]}%`
+            ? ` · 雨 ${daily.precipitation_probability_max[0]}%`
             : "";
           const html = `
-            <span class="weather-main">${info.icon} ${loc.label}：${info.text} ${tMin}°C – ${tMax}°C${pop}</span>
-            <span class="weather-sub">當地預報</span>
+            <span class="weather-main">${info.icon} ${loc.label} ${info.text} ${tMin}–${tMax}°C${pop}</span>
+            <span class="weather-sub">預報</span>
           `;
           weatherCache[cacheKey] = html;
           if (document.getElementById(boxId)) document.getElementById(boxId).innerHTML = html;
@@ -1414,8 +1415,8 @@ const DEFAULT_NOTES = [];
       } catch (e) {}
 
       const fallbackHtml = `
-        <span class="weather-main">🌤️ ${loc.label}</span>
-        <span class="weather-sub">${loc.ref}</span>
+        <span class="weather-main">🌤️ ${loc.label} ${loc.ref}</span>
+        <span class="weather-sub">參考</span>
       `;
       weatherCache[cacheKey] = fallbackHtml;
       if (document.getElementById(boxId)) document.getElementById(boxId).innerHTML = fallbackHtml;
@@ -1516,9 +1517,9 @@ const DEFAULT_NOTES = [];
           <h2 class="summary-city">${d.city}</h2>
           <div class="info-line">🚐 <strong>交通方式：</strong>${d.transport}</div>
           <div class="info-line">🏨 <strong>住宿地點：</strong>${d.hotel}</div>
-          <div class="weather-box" id="weather-box-${activeDay}">
+          <div class="weather-line" id="weather-box-${activeDay}">
             <span class="weather-main">🌤️ ${DAY_WEATHER_LOCS[activeDay].label}</span>
-            <span class="weather-sub">正在查詢當地天氣...</span>
+            <span class="weather-sub">查詢中...</span>
           </div>
           ${d.reminder ? `<div class="tip-banner">⚠️ <strong>關鍵提醒：</strong>${d.reminder}</div>` : ""}
         </div>
