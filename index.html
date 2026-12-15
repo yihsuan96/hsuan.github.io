@@ -243,6 +243,32 @@
       line-height: 1.45;
     }
 
+    .weather-box {
+      margin-top: 9px;
+      background: var(--primary-soft);
+      border: 1px solid #c8dcd4;
+      color: var(--primary);
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 0.81rem;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .weather-main {
+      font-weight: 700;
+    }
+
+    .weather-sub {
+      font-size: 0.76rem;
+      opacity: 0.9;
+    }
+
+
     /* Adventure Check-in Timeline */
     .quest-item {
       display: flex;
@@ -1319,6 +1345,82 @@ const DEFAULT_NOTES = [];
       wrap.appendChild(hint);
     }
 
+
+    /* Weather (Open-Meteo live forecast/climate fallback by day & location) */
+    const DAY_WEATHER_LOCS = [
+      { label: "Pleasanton 灣區", lat: 37.6624, lng: -121.8747, ref: "12月下旬灣區參考：約 5–15°C，早晚偏涼、偶有冬雨" },
+      { label: "舊金山 / 索薩利托", lat: 37.8077, lng: -122.4750, ref: "12月下旬舊金山參考：約 8–15°C，海邊風大建議防風外套" },
+      { label: "舊金山市區", lat: 37.8080, lng: -122.4177, ref: "12月下旬舊金山參考：約 8–15°C，氣溫涼爽多層次穿搭" },
+      { label: "舊金山灣區", lat: 37.6624, lng: -121.8747, ref: "12月下旬灣區參考：約 5–15°C，早晚偏涼" },
+      { label: "拉斯維加斯", lat: 36.1126, lng: -115.1767, ref: "12月下旬拉斯維加斯參考：約 3–14°C，乾燥晴朗、日夜溫差大" },
+      { label: "拉斯維加斯", lat: 36.1212, lng: -115.1697, ref: "12月下旬拉斯維加斯參考：約 3–14°C，室內暖氣足、戶外涼爽" },
+      { label: "拉斯維加斯 ➔ 洛杉磯/安那翰", lat: 33.8121, lng: -117.9190, ref: "12月下旬南加參考：約 9–19°C，白天舒適、傍晚轉涼" },
+      { label: "洛杉磯 / 安那翰", lat: 33.8062, lng: -117.9206, ref: "12月下旬南加參考：約 9–19°C，白天適合戶外活動" },
+      { label: "洛杉磯市區", lat: 34.1184, lng: -118.3004, ref: "1月初洛杉磯參考：約 9–19°C，天文台山上風較涼注意保暖" },
+      { label: "洛杉磯 / LAX", lat: 33.9416, lng: -118.4085, ref: "1月初洛杉磯參考：約 9–19°C，白天晴朗舒適、早晚微涼" }
+    ];
+
+    const weatherCache = {};
+
+    function wmoToInfo(codeNum) {
+      if (codeNum === 0) return { icon: "☀️", text: "晴朗" };
+      if ([1, 2].includes(codeNum)) return { icon: "⛅", text: "晴時多雲" };
+      if (codeNum === 3) return { icon: "☁️", text: "陰天" };
+      if ([45, 48].includes(codeNum)) return { icon: "🌫️", text: "有霧" };
+      if ([51, 53, 55, 56, 57].includes(codeNum)) return { icon: "🌦️", text: "毛毛雨" };
+      if ([61, 63, 65, 66, 67, 80, 81, 82].includes(codeNum)) return { icon: "🌧️", text: "陣雨/雨" };
+      if ([71, 73, 75, 77, 85, 86].includes(codeNum)) return { icon: "❄️", text: "降雪/雨夾雪" };
+      if ([95, 96, 99].includes(codeNum)) return { icon: "⛈️", text: "雷雨" };
+      return { icon: "🌤️", text: "多雲" };
+    }
+
+    async function loadDayWeather(dayIdx) {
+      const boxId = `weather-box-${dayIdx}`;
+      const el = document.getElementById(boxId);
+      const loc = DAY_WEATHER_LOCS[dayIdx] || DAY_WEATHER_LOCS[0];
+      if (!el) return;
+
+      const d = TRIP_DATA[dayIdx];
+      const isoDate = d.day >= 9
+        ? `2027-${d.date.replace("/", "-")}`
+        : `2026-${d.date.replace("/", "-")}`;
+
+      const cacheKey = `${dayIdx}-${isoDate}`;
+      if (weatherCache[cacheKey]) {
+        el.innerHTML = weatherCache[cacheKey];
+        return;
+      }
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FLos_Angeles&start_date=${isoDate}&end_date=${isoDate}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const daily = data && data.daily;
+        if (daily && Array.isArray(daily.time) && daily.time.length > 0) {
+          const info = wmoToInfo(daily.weather_code[0]);
+          const tMax = Math.round(daily.temperature_2m_max[0]);
+          const tMin = Math.round(daily.temperature_2m_min[0]);
+          const pop = daily.precipitation_probability_max && daily.precipitation_probability_max[0] != null
+            ? `｜降雨機率 ${daily.precipitation_probability_max[0]}%`
+            : "";
+          const html = `
+            <span class="weather-main">${info.icon} ${loc.label}：${info.text} ${tMin}°C – ${tMax}°C${pop}</span>
+            <span class="weather-sub">當地預報</span>
+          `;
+          weatherCache[cacheKey] = html;
+          if (document.getElementById(boxId)) document.getElementById(boxId).innerHTML = html;
+          return;
+        }
+      } catch (e) {}
+
+      const fallbackHtml = `
+        <span class="weather-main">🌤️ ${loc.label}</span>
+        <span class="weather-sub">${loc.ref}</span>
+      `;
+      weatherCache[cacheKey] = fallbackHtml;
+      if (document.getElementById(boxId)) document.getElementById(boxId).innerHTML = fallbackHtml;
+    }
+
     /* Render Day Strip & Quest Cards */
     function renderDayBar() {
       const bar = document.getElementById("dayBar");
@@ -1414,10 +1516,15 @@ const DEFAULT_NOTES = [];
           <h2 class="summary-city">${d.city}</h2>
           <div class="info-line">🚐 <strong>交通方式：</strong>${d.transport}</div>
           <div class="info-line">🏨 <strong>住宿地點：</strong>${d.hotel}</div>
+          <div class="weather-box" id="weather-box-${activeDay}">
+            <span class="weather-main">🌤️ ${DAY_WEATHER_LOCS[activeDay].label}</span>
+            <span class="weather-sub">正在查詢當地天氣...</span>
+          </div>
           ${d.reminder ? `<div class="tip-banner">⚠️ <strong>關鍵提醒：</strong>${d.reminder}</div>` : ""}
         </div>
         ${questsHtml}
       `;
+      loadDayWeather(activeDay);
       d.stops.forEach((s, idx) => {
         if (!s.customPhoto && s.wiki) {
           loadRealLandmarkPhoto(s.wiki, `photo-box-${activeDay}-${idx}`, s.name);
