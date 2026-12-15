@@ -927,10 +927,10 @@
         ]
       },
       {
-        day: 5, date: "12/28", weekday: "週一", city: "舊金山 ➔ 拉斯維加斯",
-        transport: "包車接送機 + 聯合航空 UA2449",
-        hotel: "拉斯維加斯飯店",
-        reminder: "SFO ➔ LAS（12:28–14:12），提前預留機場安檢時間。",
+        day: 5, date: "12/28", weekday: "週一", city: "美西峽谷與旅程（無搭機）",
+        transport: "包車 / 陸路移動",
+        hotel: "飯店住宿",
+        reminder: "今日無搭機行程，請依實際交通路線與預約時間安排。",
         stops: [
           {
             icon: "🏜️", time: "中午場次", name: "羚羊谷 Antelope Canyon（已確認預約）",
@@ -939,7 +939,9 @@
             story: "經歷數百萬年洪水沖刷與風蝕形成的紅砂岩狹縫峽谷，隨著陽光角度變化呈現橘紅、金黃與紫羅蘭色的夢幻層次（入谷規定不可帶後背包）。",
             food: "待補充",
             mapQuery: "Antelope Canyon, Page, AZ", lat: 36.8619, lng: -111.3743
-          },
+          }
+        ]
+      },
           {
             icon: "📸", time: "順路", name: "佩奇網紅免費打卡點｜砂岩拱門（加油站旁）",
             brief: "免門票秘境！巨大紅砂岩天然拱門洞口，剪影與全身照超級出片。",
@@ -992,19 +994,29 @@
         ]
       },
       {
-        day: 7, date: "12/30", weekday: "週三", city: "拉斯維加斯 ➔ 洛杉磯 / 安那翰",
+        day: 7, date: "12/30", weekday: "週三", city: "拉斯維加斯 ➔ Outlet ➔ 洛杉磯 / 安那翰",
         transport: "包車 / 交通接送",
         hotel: "安那翰飯店",
-        reminder: "跨城移動留意行李清點與休息時間。",
+        reminder: "安排 Outlet 購物與跨城移動，留意行李與營業時間。",
         stops: [
           {
             icon: "🎰", time: "上午", name: "Welcome to Fabulous Las Vegas 招牌",
-            brief: "離開內華達州前，在 1959 年經典復古霓虹招牌前拍全家福。",
+            brief: "離開拉斯維加斯前，在經典復古霓虹招牌前拍照留念。",
             wiki: "Welcome_to_Fabulous_Las_Vegas_sign",
-            story: "這座經典菱形招牌是拉斯維加斯的地標象徵，一早前往排隊人潮較少，陽光順光拍照最漂亮。",
+            story: "這座經典菱形招牌是拉斯維加斯的地標象徵，早上前往光線與人潮較好掌控。",
             food: "待補充",
             mapQuery: "Welcome to Fabulous Las Vegas Sign", lat: 36.0820, lng: -115.1728
           },
+          {
+            icon: "🛍️", time: "下午", name: "Outlet 購物逛街",
+            brief: "安排 Outlet 採買逛街行程，留意尺寸、退換貨規定與隨身財物。",
+            wiki: "Outlet_store",
+            story: "逛 Outlet 建議先鎖定想看的品牌與清單，穿著好走的鞋子並預留充足時間比價與結帳。",
+            food: "美食街或附近餐廳彈性用餐。",
+            mapQuery: "Las Vegas North Premium Outlets", lat: 36.1669, lng: -115.1544
+          }
+        ]
+      },
           {
             icon: "🪨", time: "順路", name: "七彩巨石 Seven Magic Mountains",
             brief: "莫哈韋沙漠中拔地而起的七座螢光彩色巨石柱藝術裝置。",
@@ -1353,9 +1365,9 @@ const DEFAULT_NOTES = [];
       { label: "舊金山 / 索薩利托", lat: 37.8077, lng: -122.4750, ref: "8–15°C · 海風大需防風" },
       { label: "舊金山市區", lat: 37.8080, lng: -122.4177, ref: "8–15°C · 涼爽洋蔥式穿搭" },
       { label: "舊金山灣區", lat: 37.6624, lng: -121.8747, ref: "5–15°C · 早晚偏涼" },
-      { label: "拉斯維加斯", lat: 36.1126, lng: -115.1767, ref: "3–14°C · 乾燥、溫差大" },
+      { label: "羚羊谷 / 峽谷區", lat: 36.8619, lng: -111.3743, ref: "0–10°C · 乾燥、注意保暖" },
       { label: "拉斯維加斯", lat: 36.1212, lng: -115.1697, ref: "3–14°C · 戶外涼、室內暖" },
-      { label: "拉斯維加斯 ➔ 洛杉磯", lat: 33.8121, lng: -117.9190, ref: "9–19°C · 白天舒適、晚涼" },
+      { label: "拉斯維加斯 / Outlet", lat: 36.1669, lng: -115.1544, ref: "3–14°C · 乾燥、注意保暖" },
       { label: "洛杉磯 / 安那翰", lat: 33.8062, lng: -117.9206, ref: "9–19°C · 白天適合戶外" },
       { label: "洛杉磯市區", lat: 34.1184, lng: -118.3004, ref: "9–19°C · 山上風較涼" },
       { label: "洛杉磯 / LAX", lat: 33.9416, lng: -118.4085, ref: "9–19°C · 晴朗舒適、早晚涼" }
