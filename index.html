@@ -1269,10 +1269,13 @@ const DEFAULT_NOTES = [];
     }
 
     function updateCountdown() {
-      const start = new Date("2026-12-24T23:45:00+08:00");
-      const diff = Math.ceil((start - new Date()) / (1000 * 60 * 60 * 24));
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startMidnight = new Date(2026, 11, 24);
+      const diff = Math.round((startMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
       const el = document.getElementById("cdTag");
       if (diff > 0) el.textContent = `倒數 ${diff} 天出發`;
+      else if (diff === 0) el.textContent = `🎉 今天出發`;
       else if (diff >= -10) el.textContent = `🎉 旅途中`;
       else el.textContent = `✨ 美西回憶`;
     }
